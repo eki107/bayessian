@@ -18,10 +18,10 @@ This is a rework of my earlier bayessian AB testing suite. I decided to rewrote 
  - `pip install -e`
 
 ## Running an experiment
- - python experiments/<experiment>.py
+ - `python experiments/<experiment>.py`
  
 ## References
- - (WWO whitepaper)[]
- - pymc AB Testing tutorial
- - Kurschke
+ - [Chris Stucchio. VWO whitepaper, 2015](https://vwo.com/downloads/VWO_SmartStats_technical_whitepaper.pdf)
+ - [pymc AB Testing tutorial, 2021](https://www.pymc.io/projects/examples/en/latest/causal_inference/bayesian_ab_testing_introduction.html)
+ - [John Kurschke. Doing Bayesian data analysis, 2014](https://nyu-cdsc.github.io/learningr/assets/kruschke_bayesian_in_R.pdf) 
 
