@@ -68,6 +68,8 @@ class RetentionTest:
     def evaluate(self, draws: int = 2000, prior_draws: int = 500) -> xr.DataTree:
         model = self.build_model()
         with model:
-            idata = pm.sample(draws=draws)
-            idata.update(pm.sample_prior_predictive(draws=prior_draws))
+            idata = pm.sample(draws=draws, progressbar=False)
+            idata.update(
+                pm.sample_prior_predictive(draws=prior_draws),
+            )
         return idata
