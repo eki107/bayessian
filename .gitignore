@@ -2,3 +2,4 @@
 __pycache__/
 *.nc
 .ruff_cache/
+notes.md
