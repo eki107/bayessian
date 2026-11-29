@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abtest"
+version = "0.1.1"
+requires-python = ">=3.13"
+dependencies = ["pymc", "arviz", "numpy", "pandas", "scipy", "matplotlib", "tqdm"]
+
+[tool.setuptools.packages.find]
+include = ["abtest*"]
