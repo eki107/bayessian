@@ -22,7 +22,7 @@ def decision_strategy_proba(proba_b, proba_threshold, variants=("A", "B")):
 
 # decision strategy 3
 # ROPE
-def decision_strategy_3(
+def decision_strategy_rope(
     rope: tuple[float, float],
     hdis: tuple[float, float],
     variants: tuple[str, str] = ("A", "B"),
@@ -55,6 +55,3 @@ def decision_strategy_work(
         return variants[0]
     else:
         print("undecided")
-
-
-run_experiment()

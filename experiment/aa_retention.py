@@ -1,35 +1,18 @@
-from model.retention import RetentionTest, RetentionTestGroup
+import logging
+
 import arviz as az
 import numpy as np
-from scipy.stats import bernoulli
-import pandas as pd
 from tqdm import tqdm
-import logging
-from decision import decision_strategy_work
+
+from abtest.data.generate import generate_binomial_data
+from abtest.decision import decision_strategy_rope
+from abtest.model.retention import RetentionTest, RetentionTestGroup
 
 logging.getLogger("pymc").setLevel(logging.ERROR)
 
 
 RANDOM_SEED = 107
 rng = np.random.default_rng(RANDOM_SEED)
-
-
-# generate data
-def generate_binomial_data(
-    variants: list[str], true_rates: list[float], samples_per_variant: int = 100000
-) -> pd.DataFrame:
-    data = {}
-
-    for variant, p in zip(variants, true_rates):
-        data[variant] = bernoulli.rvs(p, size=samples_per_variant)
-
-    agg = (
-        pd.DataFrame(data)
-        .aggregate(["count", "sum"])
-        .rename(index={"count": "trials", "sum": "successes"})
-    )
-
-    return agg
 
 
 def run_experiment():

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
+
 import pymc as pm
 import xarray as xr
-
 
 DEFAULT_A_LABEL = "A"
 DEFAULT_B_LABEL = "B"
@@ -24,7 +24,7 @@ class ARPUTestGroup:
     players: int
     payers: int
     revenue: float
-    name: str | None
+    name: str | None = None
 
 
 class ARPUTestExponential:
