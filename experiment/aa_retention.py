@@ -35,6 +35,7 @@ def run_experiment():
             generated_data.loc["successes", "B"], generated_data.loc["trials", "B"]
         )
 
+        # build model and pass data to it
         retention_test = RetentionTest(group_a, group_b)
         idata = retention_test.evaluate()
 
