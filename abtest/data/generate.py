@@ -1,5 +1,7 @@
 """Here I hide absolutely abyssmal generator functions ripped of pymc documentation."""
 
+from collections.abc import Sequence
+
 import pandas as pd
 from scipy.stats import bernoulli, expon
 
@@ -22,9 +24,9 @@ def generate_binomial_data(
 
 
 def generate_exponential_data(
-    variants: list[str],
-    true_conversion_rates: list[float],
-    true_mean_purchase: list[float],
+    variants: Sequence[str],
+    true_conversion_rates: Sequence[float],
+    true_mean_purchase: Sequence[float],
     samples_per_variant: int = 10000,
 ) -> pd.DataFrame | pd.Series:
     converted = {}
