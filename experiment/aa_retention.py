@@ -59,3 +59,5 @@ def run_experiment():
 
         # decision_strategy_work(gain_b=gain, loss_b=loss, epsilon=epsilon)
         decision_strategy_rope(rope=rope, hdis=(hdi_lo, hdi_hi))
+
+run_experiment()
