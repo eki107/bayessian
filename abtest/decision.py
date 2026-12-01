@@ -54,4 +54,4 @@ def decision_strategy_work(
     elif gain_b < epsilon and loss_b > epsilon:
         return variants[0]
     else:
-        print("undecided")
+        return None
