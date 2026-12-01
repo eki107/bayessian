@@ -43,7 +43,7 @@ def run_experiment():
         generated_data.loc["total_revenue", "B"],
     )
 
-    for i in tqdm(range(1000)):
+    for i in tqdm(range(10)):
         # build model and pass data into it
         test = ARPUTestExponential(
             group_a, group_b, BetaPrior(1, 1), GammaPrior(alpha=0.457, beta=2.392)

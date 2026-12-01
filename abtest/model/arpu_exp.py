@@ -57,7 +57,7 @@ class ARPUTestExponential:
                 dims="variant",
             )
 
-            lambd = pm.Gamma(
+            lambda_ = pm.Gamma(
                 "lambda",
                 alpha=self.revenue_prior.alpha,
                 beta=self.revenue_prior.beta,
@@ -76,12 +76,12 @@ class ARPUTestExponential:
             pm.Gamma(
                 "revenue",
                 alpha=[self.group_a.payers, self.group_b.payers],
-                beta=lambd,
+                beta=lambda_,
                 observed=[self.group_a.revenue, self.group_b.revenue],
                 dims="variant",
             )
 
-            arpu = pm.Deterministic("arpu", theta * (1 / lambd), dims="variant")
+            arpu = pm.Deterministic("arpu", theta * (1 / lambda_), dims="variant")
             pm.Deterministic("uplift_arpu_abs", arpu[1] - arpu[0])
             pm.Deterministic("gain_b", pm.math.maximum(arpu[1] - arpu[0], 0))
             pm.Deterministic("loss_b", pm.math.maximum(arpu[0] - arpu[1], 0))
