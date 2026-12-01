@@ -5,17 +5,33 @@ This is a rework of my earlier bayessian AB testing suite. I decided to rewrote 
 
 ## Project structure
 
-```
-├── abtest
-│   ├── data            # observed data operations
-│   ├── decision.py     # decision strategies
-│   └── model           # model classes 
-└── experiment          # experiments
+> Under construction: the layout and conventions are settled, most modules are still empty.
 
 ```
+.
+├── abtest/                 # the library
+│   ├── prior.py            # prior records (Beta, Gamma, …) shared by all models
+│   ├── group.py            # test-group records: the aggregated input every model consumes
+│   ├── data/
+│   │   └── generate.py     # synthetic per-user data with known true effects
+│   ├── model/
+│   │   ├── retention.py    # retention: Beta prior, Binomial likelihood
+│   │   └── arpu_exp.py     # ARPU: conversion × purchase value (Exponential per payer)
+│   ├── summary.py          # posterior → numbers: extract a metric's draws per variant
+│   ├── stats.py            # pure maths on arrays (NumPy/SciPy only)
+│   └── decide.py           # decision rules → Decision (outcome, rule, numbers used)
+├── experiment/             # one script (later: one folder) per question
+├── notes.md                # journal: what I tried and learned
+└── pyproject.toml          # editable install: pip install -e .
+```
+
+Pipeline: data → DataFrame → groups → model → posterior → summary → stats → decide → results table.
+
+Naming: singular = blueprints (records, models), verbs = one pipeline step, plurals = reusable toolkits.
+
 ## Setup
- - `python -m venv --promot . venv`
- - `pip install -e`
+ - `python -m venv --promote . .venv`
+ - `pip install -e .`
 
 ## Running an experiment
  - `python experiments/<experiment>.py`

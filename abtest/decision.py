@@ -1,3 +1,6 @@
+"""Various decision strategies."""
+
+
 # decision strategy 1.
 # decide upon uplift > epsilon, loss < epsilon, probability > 80% [95%]
 def decision_strategy_loss_b(gain_b, loss_b, epsilon, variants=("A", "B")):

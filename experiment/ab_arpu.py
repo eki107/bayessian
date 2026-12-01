@@ -56,25 +56,30 @@ def run_experiment():
         # print(az.summary(idata))
 
         epsilon = 0.1
-        gain_b = idata.posterior["gain_b"].mean().item()
-        loss_b = idata.posterior["loss_b"].mean().item()
+        # gain_b = idata.posterior["gain_b"].mean().item()
+        # loss_b = idata.posterior["loss_b"].mean().item()
 
-        arpu_a = idata.posterior["arpu"].sel(variant="A").mean().item()
-        arpu_b = idata.posterior["arpu"].sel(variant="B").mean().item()
+        b_arpu = idata.posterior["arpu"].sel(variant="B")
+        a_arpu = idata.posterior["arpu"].sel(variant="A")
 
-        decision = decision_strategy_work(gain_b=gain_b, loss_b=loss_b, epsilon=epsilon)
+        print((b_arpu > a_arpu).mean().item())
 
-        res = {
-            "index": i,
-            "arpu_a": arpu_a,
-            "arpu_b": arpu_b,
-            "gain_b": gain_b,
-            "loss_b": loss_b,
-            "epsilon": epsilon,
-            "decision": decision,
-        }
+        # arpu_a = idata.posterior["arpu"].sel(variant="A").mean().item()
+        # arpu_b = idata.posterior["arpu"].sel(variant="B").mean().item()
 
-        results.append(res)
+        # decision = decision_strategy_work(gain_b=gain_b, loss_b=loss_b, epsilon=epsilon)
+
+        # res = {
+        #     "index": i,
+        #     "arpu_a": arpu_a,
+        #     "arpu_b": arpu_b,
+        #     "gain_b": gain_b,
+        #     "loss_b": loss_b,
+        #     "epsilon": epsilon,
+        #     "decision": decision,
+        # }
+
+        # results.append(res)
 
     print(pd.DataFrame(results))
 
