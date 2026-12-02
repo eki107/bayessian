@@ -1,9 +1,8 @@
 """Various decision strategies."""
 
 
-# decision strategy 1.
-# decide upon uplift > epsilon, loss < epsilon, probability > 80% [95%]
-def decision_strategy_loss_b(gain_b, loss_b, epsilon, variants=("A", "B")):
+# decide upon loss < epsilon, probability > 80% [95%]
+def loss_b(gain_b, loss_b, epsilon, variants=("A", "B")):
     if loss_b < epsilon:
         return variants[1]
     elif gain_b < epsilon:
@@ -14,7 +13,7 @@ def decision_strategy_loss_b(gain_b, loss_b, epsilon, variants=("A", "B")):
 
 # decision strategy 2
 # porbability above 95%. 99%
-def decision_strategy_proba(proba_b, proba_threshold, variants=("A", "B")):
+def proba(proba_b, proba_threshold, variants=("A", "B")):
     if proba_b > proba_threshold:
         return variants[1]
     elif 1 - proba_b < proba_threshold:
@@ -25,7 +24,7 @@ def decision_strategy_proba(proba_b, proba_threshold, variants=("A", "B")):
 
 # decision strategy 3
 # ROPE
-def decision_strategy_rope(
+def rope(
     rope: tuple[float, float],
     hdis: tuple[float, float],
     variants: tuple[str, str] = ("A", "B"),
@@ -49,9 +48,7 @@ def decision_strategy_rope(
         print("a")
 
 
-def decision_strategy_work(
-    gain_b: float, loss_b: float, epsilon: float, variants=("A", "B")
-):
+def gain_loss_b(gain_b: float, loss_b: float, epsilon: float, variants=("A", "B")):
     if gain_b > epsilon and loss_b < epsilon:
         return variants[1]
     elif gain_b < epsilon and loss_b > epsilon:

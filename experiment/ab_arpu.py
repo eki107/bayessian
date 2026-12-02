@@ -1,17 +1,13 @@
 import logging
 
-import arviz as az
 import pandas as pd
 from tqdm import tqdm
 
+from abtest import decide, summarize
 from abtest.data.generate import generate_exponential_data
-from abtest.decision import decision_strategy_work
-from abtest.model.arpu_exp import (
-    ARPUTestExponential,
-    ARPUTestGroup,
-    BetaPrior,
-    GammaPrior,
-)
+from abtest.group import ARPUTestGroup
+from abtest.model.arpu_exponential import ARPUTestExponential
+from abtest.prior import BetaPrior, GammaPrior
 
 # shut up
 logging.getLogger("pymc").setLevel(logging.ERROR)
@@ -23,27 +19,37 @@ def run_experiment():
     conversion_rate = 0.1
     seed = 107
     results = []
+    iterations = 100
 
-    # generate synthetic data
-    generated_data = generate_exponential_data(
-        variants=variant_labels,
-        true_conversion_rates=[conversion_rate, conversion_rate],
-        true_mean_purchase=[arppu, arppu],
-        samples_per_variant=100_000,
-    )
+    for i in tqdm(range(iterations)):
+        # generate synthetic data
+        generated_data = generate_exponential_data(
+            variants=variant_labels,
+            true_conversion_rates=[conversion_rate, conversion_rate],
+            true_mean_purchase=[arppu, arppu],
+            samples_per_variant=100_000,
+        )
 
-    group_a = ARPUTestGroup(
-        generated_data.loc["players", "A"],
-        generated_data.loc["payers", "A"],
-        generated_data.loc["total_revenue", "A"],
-    )
-    group_b = ARPUTestGroup(
-        generated_data.loc["players", "B"],
-        generated_data.loc["payers", "B"],
-        generated_data.loc["total_revenue", "B"],
-    )
+        true_arpu_a = (
+            generated_data.loc["total_revenue", "A"]
+            / generated_data.loc["players", "A"]
+        )
+        true_arpu_b = (
+            generated_data.loc["total_revenue", "B"]
+            / generated_data.loc["players", "B"]
+        )
 
-    for i in tqdm(range(10)):
+        group_a = ARPUTestGroup(
+            generated_data.loc["players", "A"],
+            generated_data.loc["payers", "A"],
+            generated_data.loc["total_revenue", "A"],
+        )
+        group_b = ARPUTestGroup(
+            generated_data.loc["players", "B"],
+            generated_data.loc["payers", "B"],
+            generated_data.loc["total_revenue", "B"],
+        )
+
         # build model and pass data into it
         test = ARPUTestExponential(
             group_a, group_b, BetaPrior(1, 1), GammaPrior(alpha=0.457, beta=2.392)
@@ -56,36 +62,33 @@ def run_experiment():
         # print(az.summary(idata))
 
         epsilon = 0.1
-        # gain_b = idata.posterior["gain_b"].mean().item()
-        # loss_b = idata.posterior["loss_b"].mean().item()
 
-        b_arpu = idata.posterior["arpu"].sel(variant="B")
-        a_arpu = idata.posterior["arpu"].sel(variant="A")
+        arpu_a = idata.posterior["arpu"].sel(variant="B").mean().item()
+        arpu_b = idata.posterior["arpu"].sel(variant="A").mean().item()
 
-        print((b_arpu > a_arpu).mean().item())
+        gain_b = summarize.gain_b(idata, metric="arpu", variant_labels=["A", "B"])
+        loss_b = summarize.loss_b(idata, metric="arpu", variant_labels=["A", "B"])
 
-        # arpu_a = idata.posterior["arpu"].sel(variant="A").mean().item()
-        # arpu_b = idata.posterior["arpu"].sel(variant="B").mean().item()
+        decision = decide.gain_loss_b(gain_b=gain_b, loss_b=loss_b, epsilon=epsilon)
 
-        # decision = decision_strategy_work(gain_b=gain_b, loss_b=loss_b, epsilon=epsilon)
+        res = {
+            "index": i,
+            "true_arpu_a": true_arpu_a,
+            "true_arpu_b": true_arpu_b,
+            "arpu_a": arpu_a,
+            "arpu_b": arpu_b,
+            "gain_b": gain_b,
+            "loss_b": loss_b,
+            "epsilon": epsilon,
+            "decision": decision,
+        }
 
-        # res = {
-        #     "index": i,
-        #     "arpu_a": arpu_a,
-        #     "arpu_b": arpu_b,
-        #     "gain_b": gain_b,
-        #     "loss_b": loss_b,
-        #     "epsilon": epsilon,
-        #     "decision": decision,
-        # }
+        results.append(res)
 
-        # results.append(res)
+    res_df = pd.DataFrame(results).set_index("index")
+    print(res_df)
 
-    print(pd.DataFrame(results))
-
-
-def run():
-    pass
+    res_df.to_csv("res.txt")
 
 
 run_experiment()
